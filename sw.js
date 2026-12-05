@@ -1,4 +1,4 @@
-const CACHE = "ppl-v16";
+const CACHE = "ppl-v17";
 const FILES = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", e => {
