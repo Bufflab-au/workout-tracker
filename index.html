@@ -338,7 +338,7 @@ const WORKER_URL = 'https://patient-morning-b6bc.jasontclow.workers.dev';
 // ═══════════════════════════════════════════════════════════════
 //  NUTRITION STATE
 // ═══════════════════════════════════════════════════════════════
-const DEFAULT_TARGETS = { kcal:1857, protein:140, fat:70, carbs:180, trainBoost:200 };
+const DEFAULT_TARGETS = { kcal:2000, protein:145, fat:60, carbs:210, trainBoost:250 };
 let targets = JSON.parse(localStorage.getItem('nutr_targets') || 'null') || {...DEFAULT_TARGETS};
 let foodLog  = JSON.parse(localStorage.getItem('nutr_log')     || '{}');
 
