@@ -5,61 +5,308 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="theme-color" content="#0f0f0f"/>
   <meta name="mobile-web-app-capable" content="yes"/>
-  <title>PPL Tracker</title>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Buff Lab</title>
   <link rel="manifest" href="manifest.json"/>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f0f;color:#f0f0f0;min-height:100vh;padding:16px;padding-bottom:80px}
-    h1{font-size:20px;font-weight:500}
-    h2{font-size:17px;font-weight:500}
-    p{line-height:1.5}
+    :root{
+      --bg:#0f0f0f;--surface:#161616;--surface2:#1e1e1e;
+      --border:#222;--border2:#2a2a2a;
+      --green:#1D9E75;--blue:#4da6ff;--orange:#ff9f4d;--red:#ff4d4d;--purple:#9B59B6;--lime:#c8f542;
+      --text:#f0f0f0;--text2:#888;--text3:#555;
+      --radius:10px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html{background:var(--bg)}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;font-size:15px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
     button{font-family:inherit;cursor:pointer}
     input,select,textarea{font-family:inherit}
-    #app{max-width:500px;margin:0 auto}
-    .btn{display:block;width:100%;padding:10px 16px;background:transparent;border:1px solid #333;border-radius:10px;color:#f0f0f0;font-size:14px;font-weight:500;text-align:left}
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom)}
+    .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;border:none;background:none;color:var(--text2);font-size:10px;gap:3px;cursor:pointer;transition:color .15s}
+    .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .nav-btn.active{color:var(--green)}
+
+    /* ── PAGES ── */
+    .page{display:none;padding:16px;max-width:500px;margin:0 auto}
+    .page.active{display:block}
+    .page-header{font-size:20px;font-weight:700;margin-bottom:16px}
+
+    /* ── COMMON ── */
+    .btn{display:block;width:100%;padding:10px 16px;background:transparent;border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:14px;font-weight:500;text-align:left}
     .btn:active{opacity:.7}
-    .btn-green{background:#1D9E75;border-color:#1D9E75;color:#fff;text-align:center;padding:13px}
+    .btn-green{background:var(--green);border-color:var(--green);color:#fff;text-align:center;padding:13px}
     .btn-sm{padding:6px 10px;font-size:12px;width:auto}
     .btn-chip{padding:4px 10px;font-size:12px;width:auto;border-radius:8px}
     .btn-chip.active{background:#1a1a1a}
-    .btn-icon{background:none;border:none;color:#888;font-size:20px;line-height:1;padding:0}
-    .card{border:1px solid #222;border-radius:12px;padding:12px 14px;margin-bottom:10px}
-    .tag{display:inline-block;font-size:11px;color:#888;background:#1a1a1a;border-radius:4px;padding:1px 6px;margin-right:4px;margin-top:3px}
-    .metric{background:#1a1a1a;border-radius:10px;padding:12px 14px}
-    .metric-label{font-size:12px;color:#888;margin-bottom:4px}
+    .btn-icon{background:none;border:none;color:var(--text2);font-size:20px;line-height:1;padding:0}
+    .card{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+    .tag{display:inline-block;font-size:11px;color:var(--text2);background:#1a1a1a;border-radius:4px;padding:1px 6px;margin-right:4px;margin-top:3px}
+    .metric{background:#1a1a1a;border-radius:var(--radius);padding:12px 14px}
+    .metric-label{font-size:12px;color:var(--text2);margin-bottom:4px}
     .metric-val{font-size:22px;font-weight:500}
     .metric-unit{font-size:13px;font-weight:400}
-    input[type=number],input[type=text],select,textarea{background:#1a1a1a;border:1px solid #333;border-radius:8px;color:#f0f0f0;padding:6px 8px;font-size:13px;width:100%}
+    input[type=number],input[type=text],select,textarea{background:#1a1a1a;border:1px solid #333;border-radius:8px;color:var(--text);padding:6px 8px;font-size:13px;width:100%}
+    input[type=text]:focus,input[type=number]:focus,textarea:focus{outline:none;border-color:var(--green)}
     textarea{resize:vertical}
     .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
     .row{display:flex;gap:8px;align-items:center}
     .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
     .set-row{display:grid;grid-template-columns:24px 1fr 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
-    .set-label{font-size:11px;color:#888}
-    .warmup{background:#1a1a1a;border-radius:10px;padding:10px 14px;margin-bottom:14px;border:1px solid #222}
+    .set-label{font-size:11px;color:var(--text2)}
+    .warmup{background:#1a1a1a;border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;border:1px solid var(--border)}
     .warmup p{font-size:12px;color:#ccc;margin:2px 0}
     .pr{font-size:9px;background:#FAC775;color:#412402;border-radius:4px;padding:2px 4px;font-weight:500}
-    .add-panel{border:1px solid #2a2a2a;border-radius:12px;padding:14px;margin-top:10px;background:#111}
-    .add-panel label{font-size:12px;color:#888;display:block;margin-bottom:4px;margin-top:10px}
+    .add-panel{border:1px solid var(--border2);border-radius:12px;padding:14px;margin-top:10px;background:#111}
+    .add-panel label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px;margin-top:10px}
     .add-panel label:first-child{margin-top:0}
     code{font-size:12px;background:#1a1a1a;padding:1px 5px;border-radius:4px;color:#aaa}
-    .swap-panel{background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:12px;margin-top:8px}
-    .swap-panel p{font-size:12px;color:#888;margin-bottom:4px}
+    .swap-panel{background:#111;border:1px solid var(--border2);border-radius:var(--radius);padding:12px;margin-top:8px}
+    .swap-panel p{font-size:12px;color:var(--text2);margin-bottom:4px}
     .swap-grid{display:flex;flex-wrap:wrap;gap:6px}
-    #timer-bar{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #1e1e1e;padding:10px 16px;z-index:100}
+    .empty-state{text-align:center;color:var(--text3);padding:40px 20px;font-size:14px}
+
+    /* ── TIMER BAR ── */
+    #timer-bar{position:fixed;bottom:calc(52px + env(safe-area-inset-bottom));left:0;right:0;background:var(--bg);border-top:1px solid #1e1e1e;padding:8px 16px;z-index:100;display:none}
+    #timer-bar.visible{display:block}
     #timer-bar-inner{max-width:500px;margin:0 auto;display:flex;align-items:center;gap:10px}
-    #tbar-label{font-size:13px;color:#888;min-width:36px}
+    #tbar-label{font-size:13px;color:var(--text2);min-width:36px}
     .tbar-presets{display:flex;gap:4px}
-    .tbar-presets button{font-size:11px;padding:4px 7px;background:transparent;border:1px solid #333;border-radius:6px;color:#f0f0f0;font-family:inherit;cursor:pointer}
+    .tbar-presets button{font-size:11px;padding:4px 7px;background:transparent;border:1px solid #333;border-radius:6px;color:var(--text);font-family:inherit;cursor:pointer}
     .tbar-presets button.active{background:#252525;border-color:#555}
-    #tbar-start{font-size:12px;padding:5px 12px;background:transparent;border:1px solid #1D9E75;border-radius:8px;color:#1D9E75;font-family:inherit}
-    #tbar-reset{font-size:12px;padding:5px 10px;background:transparent;border:1px solid #333;border-radius:8px;color:#888;font-family:inherit}
+    #tbar-start{font-size:12px;padding:5px 12px;background:transparent;border:1px solid var(--green);border-radius:8px;color:var(--green);font-family:inherit;cursor:pointer}
+    #tbar-reset{font-size:12px;padding:5px 10px;background:transparent;border:1px solid #333;border-radius:8px;color:var(--text2);font-family:inherit;cursor:pointer}
     svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+
+    /* ── NUTRITION ── */
+    .macro-card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+    .macro-box{flex:1;background:var(--surface2);border-radius:8px;padding:10px 8px;text-align:center}
+    .macro-val{font-size:20px;font-weight:700}
+    .macro-label{font-size:11px;color:var(--text2);margin-top:2px}
+    .macro-remain{font-size:11px;margin-top:4px}
+    .bar-wrap{background:var(--surface2);border-radius:4px;height:6px;margin-top:8px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:4px;transition:width .4s}
+    .training-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;margin-bottom:10px}
+
+    /* ── FOOD ADD ── */
+    .input-field{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:12px;color:var(--text);font-size:15px;outline:none;transition:border-color .15s}
+    .input-field:focus{border-color:var(--green)}
+    .input-field::placeholder{color:var(--text3)}
+    .ai-input-wrap{position:relative;margin-bottom:8px}
+    .ai-input{width:100%;padding-right:54px}
+    .ai-send{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--green);border:none;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:600;color:#fff;cursor:pointer}
+    .ai-send:disabled{opacity:.4;cursor:not-allowed}
+    .photo-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:var(--surface2);border:1.5px dashed var(--border2);border-radius:10px;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:8px}
+    .photo-btn:active{opacity:.7}
+    .photo-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+    .photo-preview{width:100%;border-radius:8px;margin-bottom:8px;max-height:200px;object-fit:cover;display:none}
+    .ai-status{font-size:13px;color:var(--text2);margin:8px 0;min-height:18px}
+    .ai-result{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:12px;margin:8px 0;display:none}
+    .ai-result.show{display:block}
+    .ai-result-name{font-size:15px;font-weight:600;margin-bottom:6px}
+    .ai-result-macros{font-size:13px;color:var(--text2)}
+
+    /* ── FOOD LOG ── */
+    .log-item{background:var(--surface);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+    .log-item-name{font-size:14px;font-weight:500}
+    .log-item-macros{font-size:12px;color:var(--text2);margin-top:2px}
+    .log-item-kcal{font-size:16px;font-weight:700;color:var(--lime)}
+    .del-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;font-size:18px;line-height:1}
+    .del-btn:active{color:var(--red)}
+    .history-day{margin-bottom:20px}
+    .history-day-header{font-size:13px;color:var(--text2);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between}
+    .history-day-total{font-size:13px;color:var(--lime);font-weight:600}
+
+    /* ── SETTINGS ── */
+    .settings-group{margin-bottom:20px}
+    .settings-group-label{font-size:12px;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+    .settings-row{background:var(--surface);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+    .settings-row-label{font-size:14px}
+    .settings-input{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;width:80px;color:var(--text);font-size:15px;text-align:center;outline:none}
+    .settings-input:focus{border-color:var(--green)}
+    .save-btn{width:100%;background:var(--green);border:none;border-radius:8px;padding:14px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;margin-top:8px}
+
+    /* ── SECTION TOGGLE TABS ── */
+    .section-tabs{display:flex;gap:6px;margin-bottom:14px}
+    .section-tab{flex:1;padding:8px;border:1px solid var(--border2);border-radius:8px;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;text-align:center}
+    .section-tab.active{background:var(--surface2);border-color:#555;color:var(--text)}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;z-index:999}
+    .toast.show{opacity:1}
   </style>
 </head>
 <body>
-<div id="app"></div>
 
+<!-- ── WORKOUT PAGE ── -->
+<div class="page active" id="page-workout">
+  <div id="app"></div>
+</div>
+
+<!-- ── NUTRITION PAGE ── -->
+<div class="page" id="page-nutrition">
+  <div class="page-header">Nutrition</div>
+
+  <!-- Training status banner -->
+  <div id="training-banner" style="margin-bottom:12px"></div>
+
+  <!-- Macro summary -->
+  <div class="macro-card">
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px" id="nutr-date"></div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="macro-box" style="flex:2">
+        <div class="macro-val" id="sum-kcal" style="color:var(--lime)">0</div>
+        <div class="macro-label">kcal eaten</div>
+        <div class="macro-remain" id="rem-kcal"></div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-kcal" style="background:var(--lime);width:0%"></div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="macro-box">
+        <div class="macro-val" id="sum-protein" style="color:var(--blue)">0</div>
+        <div class="macro-label">protein g</div>
+        <div class="macro-remain" id="rem-protein"></div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-protein" style="background:var(--blue);width:0%"></div></div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val" id="sum-fat" style="color:var(--orange)">0</div>
+        <div class="macro-label">fat g</div>
+        <div class="macro-remain" id="rem-fat"></div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-fat" style="background:var(--orange);width:0%"></div></div>
+      </div>
+      <div class="macro-box">
+        <div class="macro-val" id="sum-carbs" style="color:#ccc">0</div>
+        <div class="macro-label">carbs g</div>
+        <div class="macro-remain" id="rem-carbs"></div>
+        <div class="bar-wrap"><div class="bar-fill" id="bar-carbs" style="background:#555;width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's food log -->
+  <div class="log-list" id="today-food-log"></div>
+</div>
+
+<!-- ── ADD FOOD PAGE ── -->
+<div class="page" id="page-add">
+  <div class="page-header">Add Food</div>
+
+  <!-- Tabs: Photo vs Text -->
+  <div class="section-tabs">
+    <button class="section-tab active" id="tab-photo" onclick="switchAddTab('photo')">📷 Snap Photo</button>
+    <button class="section-tab" id="tab-text" onclick="switchAddTab('text')">✏️ Describe</button>
+  </div>
+
+  <!-- PHOTO TAB -->
+  <div id="add-photo-panel">
+    <button class="photo-btn" onclick="triggerPhotoInput()">
+      <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Tap to snap or pick photo
+    </button>
+    <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)"/>
+    <img id="photo-preview" class="photo-preview" alt="Food photo"/>
+    <div class="ai-status" id="photo-status"></div>
+    <div class="ai-result" id="photo-result">
+      <div class="ai-result-name" id="photo-result-name"></div>
+      <div class="ai-result-macros" id="photo-result-macros"></div>
+    </div>
+  </div>
+
+  <!-- TEXT TAB -->
+  <div id="add-text-panel" style="display:none">
+    <div class="ai-input-wrap">
+      <input class="input-field ai-input" id="ai-input" type="text" placeholder="e.g. 2 eggs scrambled, 200g chicken breast"/>
+      <button class="ai-send" id="ai-send-btn" onclick="lookupFood()">Go</button>
+    </div>
+    <div class="ai-status" id="ai-status"></div>
+    <div class="ai-result" id="ai-result">
+      <div class="ai-result-name" id="ai-result-name"></div>
+      <div class="ai-result-macros" id="ai-result-macros"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HISTORY PAGE ── -->
+<div class="page" id="page-history">
+  <div class="page-header">History</div>
+  <div class="section-tabs">
+    <button class="section-tab active" id="hist-tab-food" onclick="switchHistTab('food')">🍽 Food</button>
+    <button class="section-tab" id="hist-tab-workout" onclick="switchHistTab('workout')">💪 Workouts</button>
+  </div>
+  <div id="history-content"></div>
+</div>
+
+<!-- ── SETTINGS PAGE ── -->
+<div class="page" id="page-settings">
+  <div class="page-header">Settings</div>
+
+  <div class="settings-group">
+    <div class="settings-group-label">Daily Nutrition Targets</div>
+    <div class="settings-row">
+      <span class="settings-row-label">Calories (kcal)</span>
+      <input class="settings-input" id="set-kcal" type="number"/>
+    </div>
+    <div class="settings-row">
+      <span class="settings-row-label">Protein (g)</span>
+      <input class="settings-input" id="set-protein" type="number"/>
+    </div>
+    <div class="settings-row">
+      <span class="settings-row-label">Fat (g)</span>
+      <input class="settings-input" id="set-fat" type="number"/>
+    </div>
+    <div class="settings-row">
+      <span class="settings-row-label">Carbs (g)</span>
+      <input class="settings-input" id="set-carbs" type="number"/>
+    </div>
+    <div class="settings-row">
+      <span class="settings-row-label">Training-day calorie boost</span>
+      <input class="settings-input" id="set-train-boost" type="number"/>
+    </div>
+    <button class="save-btn" onclick="saveNutrSettings()">Save Targets</button>
+  </div>
+
+  <div class="settings-group">
+    <div class="settings-group-label">Workout Backup</div>
+    <button class="save-btn" onclick="exportWorkout()" style="margin-bottom:8px">⬇ Export Workout Backup</button>
+    <button class="save-btn" onclick="importWorkout()" style="background:var(--surface2);color:var(--text);border:1px solid var(--border2)">⬆ Import Workout Backup</button>
+  </div>
+
+  <div class="settings-group">
+    <div class="settings-group-label">Nutrition Backup</div>
+    <button class="save-btn" onclick="exportNutr()" style="margin-bottom:8px">⬇ Export Nutrition Backup</button>
+    <button class="save-btn" onclick="triggerNutrImport()" style="background:var(--surface2);color:var(--text);border:1px solid var(--border2)">⬆ Import Nutrition Backup</button>
+    <input type="file" id="nutr-import-file" accept=".json" style="display:none" onchange="importNutr(event)"/>
+  </div>
+</div>
+
+<!-- ── BOTTOM NAV ── -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-workout" onclick="showPage('workout',this)">
+    <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    Workout
+  </button>
+  <button class="nav-btn" id="nav-nutrition" onclick="showPage('nutrition',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Nutrition
+  </button>
+  <button class="nav-btn" id="nav-add" onclick="showPage('add',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Add Food
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="showPage('history',this)">
+    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3"/><path d="M3.05 11a9 9 0 1 1 .5 4"/><polyline points="3 16 3 11 8 11"/></svg>
+    History
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="showPage('settings',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- ── TIMER BAR (shown during workout) ── -->
 <div id="timer-bar">
   <div id="timer-bar-inner">
     <svg width="32" height="32">
@@ -80,7 +327,32 @@
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
+// ═══════════════════════════════════════════════════════════════
+//  WORKER URL (handles both text and image requests)
+// ═══════════════════════════════════════════════════════════════
+const WORKER_URL = 'https://patient-morning-b6bc.jasontclow.workers.dev';
+
+// ═══════════════════════════════════════════════════════════════
+//  NUTRITION STATE
+// ═══════════════════════════════════════════════════════════════
+const DEFAULT_TARGETS = { kcal:1857, protein:140, fat:70, carbs:180, trainBoost:200 };
+let targets = JSON.parse(localStorage.getItem('nutr_targets') || 'null') || {...DEFAULT_TARGETS};
+let foodLog  = JSON.parse(localStorage.getItem('nutr_log')     || '{}');
+
+function todayKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getTodayFood(){return foodLog[todayKey()]||[];}
+function saveFoodLog(){localStorage.setItem('nutr_log',JSON.stringify(foodLog));}
+function saveTargets(){localStorage.setItem('nutr_targets',JSON.stringify(targets));}
+
+// ═══════════════════════════════════════════════════════════════
+//  WORKOUT STATE  (preserved exactly from original)
+// ═══════════════════════════════════════════════════════════════
 const DEFAULT_PROGRAMME = {
   "Push A":[
     {name:"Dips",target:"3×12",weight:"",note:"Lower chest focus"},
@@ -166,10 +438,8 @@ const DAY_TYPE={"Push A":"Push","Pull A":"Pull","Legs A":"Legs","Pump A":"Pump",
 const DAY_COLOR={Push:"#1D9E75",Pull:"#378ADD",Legs:"#D85A30",Pump:"#9B59B6"};
 const SIBLING={"Push A":"Push B","Push B":"Push A","Pull A":"Pull B","Pull B":"Pull A","Legs A":"Legs B","Legs B":"Legs A","Pump A":"Pump B","Pump B":"Pump A"};
 
-// Always merge saved programme with default to pick up new days
 const savedProg=JSON.parse(localStorage.getItem("ppl_programme")||"null");
 let PROGRAMME=savedProg?Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROGRAMME)),savedProg):JSON.parse(JSON.stringify(DEFAULT_PROGRAMME));
-
 let sessions=JSON.parse(localStorage.getItem("ppl_sessions")||"[]");
 let currentSession=JSON.parse(localStorage.getItem("ppl_current")||"null");
 let view=currentSession?"session":"home";
@@ -188,28 +458,13 @@ function clearCurrent(){localStorage.removeItem("ppl_current");}
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function fmt(iso){return new Date(iso).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});}
 
-function getPR(name){
-  let b=null;
-  for(const s of sessions) for(const e of s.exercises) if(e.name===name) for(const st of e.sets){const w=parseFloat(st.weight)||0;if(!b||w>b)b=w;}
-  return b;
-}
-function getLastSessions(name){
-  const res=[];
-  for(const s of sessions){
-    const ex=s.exercises.find(e=>e.name===name);
-    if(ex){const sets=ex.sets.filter(st=>st.weight||st.reps);if(sets.length){res.push({date:s.date,sets,note:ex.note});if(res.length===2)break;}}
-  }
-  return res;
-}
-function getAllExercises(){
-  const seen=new Set(),list=[];
-  for(const day of DAYS) for(const ex of (PROGRAMME[day]||[])) if(!seen.has(ex.name)){seen.add(ex.name);list.push({...ex,day});}
-  return list;
-}
+function getPR(name){let b=null;for(const s of sessions)for(const e of s.exercises)if(e.name===name)for(const st of e.sets){const w=parseFloat(st.weight)||0;if(!b||w>b)b=w;}return b;}
+function getLastSessions(name){const res=[];for(const s of sessions){const ex=s.exercises.find(e=>e.name===name);if(ex){const sets=ex.sets.filter(st=>st.weight||st.reps);if(sets.length){res.push({date:s.date,sets,note:ex.note});if(res.length===2)break;}}}return res;}
+function getAllExercises(){const seen=new Set(),list=[];for(const day of DAYS)for(const ex of (PROGRAMME[day]||[]))if(!seen.has(ex.name)){seen.add(ex.name);list.push({...ex,day});}return list;}
 
-function render(){document.getElementById("app").innerHTML=views[view]();}
+function workoutRender(){document.getElementById("app").innerHTML=workoutViews[view]();}
 
-// ── Timer ──────────────────────────────────────────────────────────────────
+// ── Timer ──────────────────────────────────────────────────────
 let timerDur=120,timerRem=120,timerRunning=false,timerInterval=null;
 const CIRC=81.7;
 function updateTimerUI(){
@@ -222,76 +477,34 @@ function updateTimerUI(){
   if(lbl)lbl.textContent=`${m}:${s}`;
   if(btn)btn.textContent=timerRunning?"Pause":"Start";
 }
-function setTimerDur(s){
-  timerDur=s;timerRem=s;timerRunning=false;clearInterval(timerInterval);
-  document.querySelectorAll(".tbar-presets button").forEach(b=>b.classList.toggle("active",b.textContent===s+"s"));
-  updateTimerUI();
-}
-function toggleTimer(){
-  timerRunning=!timerRunning;
-  if(timerRunning){timerInterval=setInterval(()=>{if(timerRem<=1){timerRem=0;timerRunning=false;clearInterval(timerInterval);}else timerRem--;updateTimerUI();},1000);}
-  else clearInterval(timerInterval);
-  updateTimerUI();
-}
+function setTimerDur(s){timerDur=s;timerRem=s;timerRunning=false;clearInterval(timerInterval);document.querySelectorAll(".tbar-presets button").forEach(b=>b.classList.toggle("active",b.textContent===s+"s"));updateTimerUI();}
+function toggleTimer(){timerRunning=!timerRunning;if(timerRunning){timerInterval=setInterval(()=>{if(timerRem<=1){timerRem=0;timerRunning=false;clearInterval(timerInterval);}else timerRem--;updateTimerUI();},1000);}else clearInterval(timerInterval);updateTimerUI();}
 function resetTimer(){timerRunning=false;clearInterval(timerInterval);timerRem=timerDur;updateTimerUI();}
 
-// ── Programme editing ──────────────────────────────────────────────────────
-function removeProgExercise(day,idx){
-  if(!confirm(`Remove "${PROGRAMME[day][idx].name}" from ${day}?`))return;
-  PROGRAMME[day].splice(idx,1);saveProg();render();
-}
-function moveExercise(day,idx,dir){
-  const arr=PROGRAMME[day],to=idx+dir;
-  if(to<0||to>=arr.length)return;
-  [arr[idx],arr[to]]=[arr[to],arr[idx]];
-  saveProg();render();
-}
-function toggleAddPanel(day){showAddPanel=showAddPanel===day?null:day;render();}
-function submitNewExercise(day){
-  const name=document.getElementById("new-name").value.trim();
-  const target=document.getElementById("new-target").value.trim();
-  const weight=document.getElementById("new-weight").value.trim();
-  const note=document.getElementById("new-note").value.trim();
-  if(!name){alert("Exercise name is required.");return;}
-  if(!PROGRAMME[day])PROGRAMME[day]=[];
-  PROGRAMME[day].push({name,target:target||"",weight:weight||"",note:note||""});
-  saveProg();showAddPanel=null;render();
-}
+// ── Programme editing ──────────────────────────────────────────
+function removeProgExercise(day,idx){if(!confirm(`Remove "${PROGRAMME[day][idx].name}" from ${day}?`))return;PROGRAMME[day].splice(idx,1);saveProg();workoutRender();}
+function moveExercise(day,idx,dir){const arr=PROGRAMME[day],to=idx+dir;if(to<0||to>=arr.length)return;[arr[idx],arr[to]]=[arr[to],arr[idx]];saveProg();workoutRender();}
+function toggleAddPanel(day){showAddPanel=showAddPanel===day?null:day;workoutRender();}
+function submitNewExercise(day){const name=document.getElementById("new-name").value.trim();const target=document.getElementById("new-target").value.trim();const weight=document.getElementById("new-weight").value.trim();const note=document.getElementById("new-note").value.trim();if(!name){alert("Exercise name is required.");return;}if(!PROGRAMME[day])PROGRAMME[day]=[];PROGRAMME[day].push({name,target:target||"",weight:weight||"",note:note||""});saveProg();showAddPanel=null;workoutRender();}
 
-// ── Session swap ───────────────────────────────────────────────────────────
+// ── Session swap ───────────────────────────────────────────────
 let _swapOptions=[];
-function openSwap(ei){swapIdx=ei;showCustomSwap=false;render();setTimeout(()=>{const el=document.getElementById("swap-panel-"+ei);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},50);}
-function closeSwap(){swapIdx=null;showCustomSwap=false;render();}
-function doSwap(ei,name,target,weight,note){
-  const old=currentSession.exercises[ei];
-  currentSession.exercises[ei]={...old,name,target:target||old.target,suggestedWeight:weight||old.suggestedWeight,programNote:note||"",sets:[{weight:"",reps:""}],note:""};
-  saveCurrent();swapIdx=null;showCustomSwap=false;render();
-}
-function doSwapIdx(ei,si){
-  const p=_swapOptions[si];
-  if(!p)return;
-  doSwap(ei,p.name,p.target,p.weight,p.note||"");
-}
-function submitCustomSwap(ei){
-  const name=document.getElementById("cswap-name").value.trim();
-  const target=document.getElementById("cswap-target").value.trim();
-  const weight=document.getElementById("cswap-weight").value.trim();
-  if(!name){alert("Exercise name is required.");return;}
-  doSwap(ei,name,target,weight,"");
-}
+function openSwap(ei){swapIdx=ei;showCustomSwap=false;workoutRender();setTimeout(()=>{const el=document.getElementById("swap-panel-"+ei);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});},50);}
+function closeSwap(){swapIdx=null;showCustomSwap=false;workoutRender();}
+function doSwap(ei,name,target,weight,note){const old=currentSession.exercises[ei];currentSession.exercises[ei]={...old,name,target:target||old.target,suggestedWeight:weight||old.suggestedWeight,programNote:note||"",sets:[{weight:"",reps:""}],note:""};saveCurrent();swapIdx=null;showCustomSwap=false;workoutRender();}
+function doSwapIdx(ei,si){const p=_swapOptions[si];if(!p)return;doSwap(ei,p.name,p.target,p.weight,p.note||"");}
+function submitCustomSwap(ei){const name=document.getElementById("cswap-name").value.trim();const target=document.getElementById("cswap-target").value.trim();const weight=document.getElementById("cswap-weight").value.trim();if(!name){alert("Exercise name is required.");return;}doSwap(ei,name,target,weight,"");}
 
-// ── Backup / Restore ───────────────────────────────────────────────────────
-function exportData(){
+// ── Workout Backup ─────────────────────────────────────────────
+function exportWorkout(){
   const data={sessions,programme:PROGRAMME,exported:new Date().toISOString()};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download=`ppl-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();URL.revokeObjectURL(url);
+  const a=document.createElement("a");a.href=url;a.download=`ppl-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);
+  showToast('Workout backup exported');
 }
-function importData(){
-  const input=document.createElement("input");
-  input.type="file";input.accept=".json";
+function importWorkout(){
+  const input=document.createElement("input");input.type="file";input.accept=".json";
   input.onchange=e=>{
     const file=e.target.files[0];if(!file)return;
     const reader=new FileReader();
@@ -304,12 +517,8 @@ function importData(){
         const fresh=data.sessions.filter(s=>!ids.has(s.id));
         sessions=[...sessions,...fresh].sort((a,b)=>new Date(b.date)-new Date(a.date));
         save();
-        if(data.programme&&confirm("Also restore programme from backup?")){
-          // Merge saved programme with default so Pump A/B are never lost
-          PROGRAMME=Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROGRAMME)),data.programme);
-          saveProg();
-        }
-        alert(`Done! ${fresh.length} new session(s) imported.`);render();
+        if(data.programme&&confirm("Also restore programme from backup?")){PROGRAMME=Object.assign(JSON.parse(JSON.stringify(DEFAULT_PROGRAMME)),data.programme);saveProg();}
+        alert(`Done! ${fresh.length} new session(s) imported.`);workoutRender();
       }catch{alert("Could not read file.");}
     };
     reader.readAsText(file);
@@ -317,9 +526,339 @@ function importData(){
   input.click();
 }
 
-// ── Views ──────────────────────────────────────────────────────────────────
-const views={
+// ═══════════════════════════════════════════════════════════════
+//  NUTRITION FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+function didTrainToday(){
+  if(!sessions.length)return false;
+  const today=todayKey();
+  return sessions.some(s=>s.date&&s.date.slice(0,10)===today);
+}
+function getEffectiveTargets(){
+  const trained=didTrainToday();
+  return {
+    kcal: targets.kcal + (trained ? (targets.trainBoost||0) : 0),
+    protein: targets.protein,
+    fat: targets.fat,
+    carbs: targets.carbs,
+    trained
+  };
+}
 
+function renderNutrition(){
+  const items=getTodayFood();
+  const totals={kcal:0,protein:0,fat:0,carbs:0};
+  items.forEach(i=>{totals.kcal+=i.kcal||0;totals.protein+=i.protein||0;totals.fat+=i.fat||0;totals.carbs+=i.carbs||0;});
+
+  const d=new Date();
+  document.getElementById('nutr-date').textContent=d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+
+  const eff=getEffectiveTargets();
+
+  // Training banner
+  const banner=document.getElementById('training-banner');
+  if(eff.trained){
+    banner.innerHTML=`<div class="training-badge" style="background:#1D9E7520;color:#1D9E75">💪 Training day — +${targets.trainBoost||200} kcal target</div>`;
+  } else {
+    // Check if session in last 2 days (recovery)
+    const recent=sessions.slice(0,1);
+    const lastDate=recent[0]?.date?.slice(0,10);
+    const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    if(lastDate===yesterday){
+      banner.innerHTML=`<div class="training-badge" style="background:#9B59B620;color:#9B59B6">🛌 Rest day — prioritise protein for recovery</div>`;
+    } else {
+      banner.innerHTML=`<div class="training-badge" style="background:#1a1a1a;color:var(--text2)">📅 Rest day</div>`;
+    }
+  }
+
+  // Kcal bar
+  const kcalRem=Math.round(eff.kcal-totals.kcal);
+  document.getElementById('sum-kcal').textContent=Math.round(totals.kcal);
+  document.getElementById('rem-kcal').textContent=kcalRem>=0?kcalRem+' left':Math.abs(kcalRem)+' over';
+  document.getElementById('rem-kcal').style.color=kcalRem<0?'var(--red)':'var(--text2)';
+  const kcalPct=Math.min(100,Math.round(totals.kcal/eff.kcal*100));
+  document.getElementById('bar-kcal').style.width=kcalPct+'%';
+  if(kcalRem<0)document.getElementById('bar-kcal').style.background='var(--red)';
+  else document.getElementById('bar-kcal').style.background='var(--lime)';
+
+  // Macro bars
+  [['protein','blue'],['fat','orange'],['carbs','#555']].forEach(([k,col])=>{
+    const val=Math.round(totals[k]*10)/10;
+    const tgt=eff[k];
+    const rem=Math.round((tgt-val)*10)/10;
+    document.getElementById('sum-'+k).textContent=val;
+    document.getElementById('rem-'+k).textContent=rem>=0?rem+'g left':Math.abs(rem)+'g over';
+    document.getElementById('rem-'+k).style.color=rem<0?'var(--red)':'var(--text2)';
+    const pct=Math.min(100,Math.round(val/tgt*100));
+    document.getElementById('bar-'+k).style.width=pct+'%';
+    if(rem<0)document.getElementById('bar-'+k).style.background='var(--red)';
+  });
+
+  // Today's food log
+  const list=document.getElementById('today-food-log');
+  if(!items.length){
+    list.innerHTML='<div class="empty-state">No food logged today.<br>Tap Add Food to get started.</div>';
+    return;
+  }
+  list.innerHTML=[...items].reverse().map((item,idx)=>`
+    <div class="log-item">
+      <div style="flex:1">
+        <div class="log-item-name">${item.name}</div>
+        <div class="log-item-macros">${item.protein}g P · ${item.fat}g F · ${item.carbs}g C</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="log-item-kcal">${item.kcal}</div>
+        <button class="del-btn" onclick="deleteFoodItem(${items.length-1-idx})">×</button>
+      </div>
+    </div>`).join('');
+}
+
+function deleteFoodItem(idx){
+  const key=todayKey();
+  foodLog[key].splice(idx,1);
+  if(!foodLog[key].length)delete foodLog[key];
+  saveFoodLog();
+  renderNutrition();
+  showToast('Removed');
+}
+
+function addFoodEntry(item){
+  const key=todayKey();
+  if(!foodLog[key])foodLog[key]=[];
+  foodLog[key].push({name:item.name,kcal:Math.round(item.kcal||0),protein:Math.round((item.protein||0)*10)/10,fat:Math.round((item.fat||0)*10)/10,carbs:Math.round((item.carbs||0)*10)/10,ts:Date.now()});
+  saveFoodLog();
+}
+
+// ─── Text lookup ───────────────────────────────────────────────
+async function lookupFood(){
+  const input=document.getElementById('ai-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const btn=document.getElementById('ai-send-btn');
+  const status=document.getElementById('ai-status');
+  const result=document.getElementById('ai-result');
+  btn.disabled=true;btn.textContent='...';
+  status.textContent='Looking up nutrition...';
+  result.classList.remove('show');
+  try{
+    const res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({food:text})});
+    const data=await res.json();
+    const raw=data.content?.[0]?.text||'';
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    addFoodEntry(parsed);
+    document.getElementById('ai-result-name').textContent='✓ Added: '+parsed.name;
+    document.getElementById('ai-result-macros').textContent=`${parsed.kcal} kcal · ${parsed.protein}g protein · ${parsed.fat}g fat · ${parsed.carbs}g carbs`;
+    result.classList.add('show');
+    status.textContent='';
+    input.value='';
+    showToast('Added to log');
+    setTimeout(()=>result.classList.remove('show'),3000);
+  }catch(e){
+    status.textContent='Could not estimate — check connection and try again.';
+  }
+  btn.textContent='Go';btn.disabled=false;
+}
+document.getElementById('ai-input').addEventListener('keydown',e=>{if(e.key==='Enter')lookupFood();});
+
+// ─── Photo lookup ──────────────────────────────────────────────
+let currentAddTab='photo';
+
+function switchAddTab(tab){
+  currentAddTab=tab;
+  document.getElementById('add-photo-panel').style.display=tab==='photo'?'':'none';
+  document.getElementById('add-text-panel').style.display=tab==='text'?'':'none';
+  document.getElementById('tab-photo').classList.toggle('active',tab==='photo');
+  document.getElementById('tab-text').classList.toggle('active',tab==='text');
+}
+
+function triggerPhotoInput(){
+  document.getElementById('photo-input').click();
+}
+
+async function handlePhoto(event){
+  const file=event.target.files[0];
+  if(!file)return;
+
+  // Show preview
+  const preview=document.getElementById('photo-preview');
+  preview.src=URL.createObjectURL(file);
+  preview.style.display='block';
+
+  const status=document.getElementById('photo-status');
+  const result=document.getElementById('photo-result');
+  result.classList.remove('show');
+  status.textContent='Analysing photo...';
+
+  try{
+    // Convert image to base64
+    const base64=await fileToBase64(file);
+    const mediaType=file.type||'image/jpeg';
+
+    const res=await fetch(WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({image:base64,mediaType})
+    });
+    const data=await res.json();
+    const raw=data.content?.[0]?.text||'';
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+    addFoodEntry(parsed);
+    document.getElementById('photo-result-name').textContent='✓ Added: '+parsed.name;
+    document.getElementById('photo-result-macros').textContent=`${parsed.kcal} kcal · ${parsed.protein}g protein · ${parsed.fat}g fat · ${parsed.carbs}g carbs`;
+    result.classList.add('show');
+    status.textContent='';
+    showToast('Added to log');
+    setTimeout(()=>{result.classList.remove('show');preview.style.display='none';preview.src='';},4000);
+  }catch(e){
+    status.textContent='Could not analyse photo — try describing it instead.';
+    console.error(e);
+  }
+  event.target.value='';
+}
+
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>resolve(e.target.result.split(',')[1]);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ─── History ───────────────────────────────────────────────────
+let histTab='food';
+function switchHistTab(tab){
+  histTab=tab;
+  document.getElementById('hist-tab-food').classList.toggle('active',tab==='food');
+  document.getElementById('hist-tab-workout').classList.toggle('active',tab==='workout');
+  renderHistoryPage();
+}
+
+function renderHistoryPage(){
+  const el=document.getElementById('history-content');
+  if(histTab==='food'){
+    const keys=Object.keys(foodLog).sort().reverse();
+    if(!keys.length){el.innerHTML='<div class="empty-state">No food history yet.</div>';return;}
+    el.innerHTML=keys.map(key=>{
+      const items=foodLog[key];
+      const totals=items.reduce((a,i)=>({kcal:a.kcal+(i.kcal||0),protein:a.protein+(i.protein||0),fat:a.fat+(i.fat||0),carbs:a.carbs+(i.carbs||0)}),{kcal:0,protein:0,fat:0,carbs:0});
+      const d=new Date(key+'T12:00:00');
+      const label=d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+      return `<div class="history-day">
+        <div class="history-day-header">
+          <span>${label}</span>
+          <span class="history-day-total">${Math.round(totals.kcal)} kcal · ${Math.round(totals.protein*10)/10}g P</span>
+        </div>
+        ${items.map(i=>`
+          <div class="log-item" style="background:var(--surface2)">
+            <div><div class="log-item-name">${i.name}</div><div class="log-item-macros">${i.protein}g P · ${i.fat}g F · ${i.carbs}g C</div></div>
+            <div class="log-item-kcal">${i.kcal}</div>
+          </div>`).join('')}
+      </div>`;
+    }).join('');
+  } else {
+    // Workout history
+    const filtered=historyFilter==="All"?sessions:sessions.filter(s=>s.day===historyFilter);
+    const chips=["All",...DAYS].map(d=>`<button class="btn btn-chip ${historyFilter===d?"active":""}" onclick="historyFilter='${d}';renderHistoryPage()">${d}</button>`).join("");
+    const rows=filtered.map(s=>`
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="row" style="gap:8px">
+            <span class="dot" style="background:${DAY_COLOR[DAY_TYPE[s.day]]||"#888"}"></span>
+            <span style="font-weight:500;font-size:14px">${s.day}</span>
+          </div>
+          <div class="row" style="gap:10px">
+            <span style="font-size:12px;color:#888">${fmt(s.date)}</span>
+            <button class="btn-icon" style="font-size:16px" onclick="delSession('${s.id}')">×</button>
+          </div>
+        </div>
+        ${s.exercises.map(ex=>`
+          <div style="margin-bottom:5px">
+            <span style="font-size:13px;font-weight:500">${ex.name}</span>
+            <span style="font-size:12px;color:#888;margin-left:8px">${ex.sets.filter(st=>st.weight||st.reps).map(st=>`${st.weight||"?"}kg×${st.reps||"?"}`).join(" · ")}</span>
+            ${ex.note?`<p style="font-size:11px;color:#666;font-style:italic;margin-top:2px">${ex.note}</p>`:""}
+          </div>`).join("")}
+      </div>`).join("");
+    el.innerHTML=`<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:1rem">${chips}</div>${filtered.length===0?'<p style="color:#888;font-size:13px">No sessions logged yet.</p>':rows}`;
+  }
+}
+
+// ─── Nutrition Settings ────────────────────────────────────────
+function loadNutrSettings(){
+  document.getElementById('set-kcal').value=targets.kcal;
+  document.getElementById('set-protein').value=targets.protein;
+  document.getElementById('set-fat').value=targets.fat;
+  document.getElementById('set-carbs').value=targets.carbs;
+  document.getElementById('set-train-boost').value=targets.trainBoost||200;
+}
+function saveNutrSettings(){
+  targets={
+    kcal:parseFloat(document.getElementById('set-kcal').value)||DEFAULT_TARGETS.kcal,
+    protein:parseFloat(document.getElementById('set-protein').value)||DEFAULT_TARGETS.protein,
+    fat:parseFloat(document.getElementById('set-fat').value)||DEFAULT_TARGETS.fat,
+    carbs:parseFloat(document.getElementById('set-carbs').value)||DEFAULT_TARGETS.carbs,
+    trainBoost:parseFloat(document.getElementById('set-train-boost').value)||200,
+  };
+  saveTargets();
+  showToast('Targets saved');
+}
+
+// ─── Nutrition Backup ──────────────────────────────────────────
+function exportNutr(){
+  const backup={version:1,exported:new Date().toISOString(),targets,log:foodLog};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`food-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+  showToast('Nutrition backup exported');
+}
+function triggerNutrImport(){document.getElementById('nutr-import-file').click();}
+function importNutr(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const backup=JSON.parse(ev.target.result);
+      if(!backup.log)throw new Error('Invalid');
+      foodLog=backup.log;
+      if(backup.targets)targets=backup.targets;
+      saveFoodLog();saveTargets();
+      showToast('Nutrition backup restored ✓');
+      renderNutrition();
+    }catch{showToast('Invalid backup file');}
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  NAV / PAGE SWITCHING
+// ═══════════════════════════════════════════════════════════════
+let currentPage='workout';
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  currentPage=name;
+
+  // Show/hide timer bar only on workout page (and only in session view)
+  const timerBar=document.getElementById('timer-bar');
+  timerBar.classList.toggle('visible',name==='workout'&&view==='session');
+
+  if(name==='nutrition') renderNutrition();
+  if(name==='history') renderHistoryPage();
+  if(name==='settings') loadNutrSettings();
+
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  WORKOUT VIEWS
+// ═══════════════════════════════════════════════════════════════
+const workoutViews={
   home(){
     const recent=sessions.slice(0,3).map(s=>`
       <div class="card row" style="justify-content:space-between">
@@ -378,16 +917,15 @@ const views={
 
     return `
       <div class="row" style="justify-content:space-between;margin-bottom:1.5rem">
-        <h1>PPL Tracker</h1>
+        <h1 style="font-size:20px;font-weight:500">PPL Tracker</h1>
         <div class="row" style="gap:6px;flex-wrap:wrap">
-          <button class="btn btn-sm" onclick="go('history')">History</button>
           <button class="btn btn-sm" onclick="go('progress')">Progress</button>
           <button class="btn btn-sm" onclick="go('backup')">Backup</button>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <p style="font-size:13px;color:#888">${editMode?"Editing programme":"Start a session"}</p>
-        <button class="btn btn-chip ${editMode?"active":""}" onclick="editMode=!editMode;showAddPanel=null;render()">${editMode?"Done editing":"Edit programme"}</button>
+        <button class="btn btn-chip ${editMode?"active":""}" onclick="editMode=!editMode;showAddPanel=null;workoutRender()">${editMode?"Done editing":"Edit programme"}</button>
       </div>
       ${currentSession&&!editMode?`
         <div class="card" style="border-color:#1D9E75;margin-bottom:14px">
@@ -400,7 +938,7 @@ const views={
             </div>
             <div class="row" style="gap:8px">
               <button class="btn btn-chip" onclick="go('session')">Resume</button>
-              <button class="btn-icon" style="font-size:15px" onclick="if(confirm('Discard this session?')){clearCurrent();currentSession=null;render();}">×</button>
+              <button class="btn-icon" style="font-size:15px" onclick="if(confirm('Discard this session?')){clearCurrent();currentSession=null;workoutRender();}">×</button>
             </div>
           </div>
         </div>`:""}
@@ -445,7 +983,7 @@ const views={
           <p style="font-size:11px;color:#555;margin-bottom:8px">Exercises from ${s.day} & ${siblingDay}</p>
           <div class="swap-grid">
             ${swapOptions.map((p,si)=>`<button class="btn btn-chip" onclick="doSwapIdx(${ei},${si})">${p.name}</button>`).join("")}
-            <button class="btn btn-chip" style="border-color:#555;color:#ccc" onclick="showCustomSwap=true;render()">+ Custom</button>
+            <button class="btn btn-chip" style="border-color:#555;color:#ccc" onclick="showCustomSwap=true;workoutRender()">+ Custom</button>
           </div>
           ${showCustomSwap?`
             <div style="margin-top:10px">
@@ -454,7 +992,7 @@ const views={
               <input type="text" id="cswap-weight" placeholder="Weight (e.g. 20 kg)"/>
               <div style="display:flex;gap:8px;margin-top:10px">
                 <button class="btn btn-green" style="flex:1;padding:8px" onclick="submitCustomSwap(${ei})">Swap</button>
-                <button class="btn" style="flex:1;padding:8px;text-align:center" onclick="showCustomSwap=false;render()">Cancel</button>
+                <button class="btn" style="flex:1;padding:8px;text-align:center" onclick="showCustomSwap=false;workoutRender()">Cancel</button>
               </div>
             </div>`:""}
           <button onclick="closeSwap()" style="background:none;border:none;color:#666;font-size:12px;cursor:pointer;margin-top:10px;display:block">Cancel</button>
@@ -493,7 +1031,7 @@ const views={
       <div class="card" style="margin-bottom:12px">
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <p style="font-size:13px;font-weight:500">Add exercise</p>
-          <button class="btn-icon" style="font-size:16px" onclick="showExPicker=false;render()">×</button>
+          <button class="btn-icon" style="font-size:16px" onclick="showExPicker=false;workoutRender()">×</button>
         </div>
         ${grouped.map(g=>`
           <p style="font-size:11px;color:#555;font-weight:500;margin-bottom:6px;margin-top:10px">${g.day}</p>
@@ -501,13 +1039,13 @@ const views={
             ${g.exercises.map(e=>`<button class="btn btn-chip" onclick="addExerciseToSession('${e.name.replace(/'/g,"\\'")}');showExPicker=false;">${e.name}</button>`).join("")}
           </div>`).join("")}
       </div>`:
-      `<button class="btn btn-chip" style="margin-bottom:12px;width:100%;text-align:center;border-style:dashed" onclick="showExPicker=true;render()">+ Add exercise</button>`;
+      `<button class="btn btn-chip" style="margin-bottom:12px;width:100%;text-align:center;border-style:dashed" onclick="showExPicker=true;workoutRender()">+ Add exercise</button>`;
 
     return `
       <div class="row" style="justify-content:space-between;margin-bottom:1.25rem">
         <div class="row" style="gap:10px">
           <button class="btn-icon" onclick="go('home')">&#8592;</button>
-          <div><h2>${s.day}</h2><span style="font-size:12px;color:#888">${fmt(s.date)}</span></div>
+          <div><h2 style="font-size:17px;font-weight:500">${s.day}</h2><span style="font-size:12px;color:#888">${fmt(s.date)}</span></div>
         </div>
       </div>
       ${wu?`<div class="warmup"><p style="font-weight:500;font-size:12px;color:#888;margin-bottom:6px">Warm-up (do first)</p>${wu}</div>`:""}
@@ -516,41 +1054,11 @@ const views={
       <button class="btn btn-green" style="margin-bottom:1rem" onclick="finishSession()">Finish session</button>`;
   },
 
-  history(){
-    const filtered=historyFilter==="All"?sessions:sessions.filter(s=>s.day===historyFilter);
-    const chips=["All",...DAYS].map(d=>`<button class="btn btn-chip ${historyFilter===d?"active":""}" onclick="setHistFilter('${d}')">${d}</button>`).join("");
-    const rows=filtered.map(s=>`
-      <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px">
-          <div class="row" style="gap:8px">
-            <span class="dot" style="background:${DAY_COLOR[DAY_TYPE[s.day]]||"#888"}"></span>
-            <span style="font-weight:500;font-size:14px">${s.day}</span>
-          </div>
-          <div class="row" style="gap:10px">
-            <span style="font-size:12px;color:#888">${fmt(s.date)}</span>
-            <button class="btn-icon" style="font-size:16px" onclick="delSession('${s.id}')">×</button>
-          </div>
-        </div>
-        ${s.exercises.map(ex=>`
-          <div style="margin-bottom:5px">
-            <span style="font-size:13px;font-weight:500">${ex.name}</span>
-            <span style="font-size:12px;color:#888;margin-left:8px">${ex.sets.filter(st=>st.weight||st.reps).map(st=>`${st.weight||"?"}kg×${st.reps||"?"}`).join(" · ")}</span>
-            ${ex.note?`<p style="font-size:11px;color:#666;font-style:italic;margin-top:2px">${ex.note}</p>`:""}
-          </div>`).join("")}
-      </div>`).join("");
-    return `
-      <div class="row" style="gap:10px;margin-bottom:1.25rem">
-        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2>History</h2>
-      </div>
-      <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:1rem">${chips}</div>
-      ${filtered.length===0?`<p style="color:#888;font-size:13px">No sessions logged yet.</p>`:rows}`;
-  },
-
   backup(){
     const totalSets=sessions.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.filter(st=>st.weight||st.reps).length,0),0);
     return `
       <div class="row" style="gap:10px;margin-bottom:1.5rem">
-        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2>Backup & Restore</h2>
+        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2 style="font-size:17px;font-weight:500">Backup & Restore</h2>
       </div>
       <div class="card" style="margin-bottom:12px">
         <p style="font-weight:500;font-size:14px;margin-bottom:4px">Your data</p>
@@ -558,13 +1066,13 @@ const views={
       </div>
       <div class="card" style="margin-bottom:12px">
         <p style="font-weight:500;font-size:14px;margin-bottom:6px">Export backup</p>
-        <p style="font-size:13px;color:#888;margin-bottom:12px">Downloads a <code>.json</code> file to your phone. Save it to Google Drive or your Files app.</p>
-        <button class="btn btn-green" onclick="exportData()">Download backup file</button>
+        <p style="font-size:13px;color:#888;margin-bottom:12px">Downloads a <code>.json</code> file to your phone.</p>
+        <button class="btn btn-green" onclick="exportWorkout()">Download workout backup</button>
       </div>
       <div class="card">
         <p style="font-weight:500;font-size:14px;margin-bottom:6px">Restore from backup</p>
-        <p style="font-size:13px;color:#888;margin-bottom:12px">Pick a previously exported <code>.json</code> file. Sessions will be merged in — nothing overwritten.</p>
-        <button class="btn" style="text-align:center" onclick="importData()">Choose backup file</button>
+        <p style="font-size:13px;color:#888;margin-bottom:12px">Pick a previously exported <code>.json</code> file. Sessions will be merged in.</p>
+        <button class="btn" style="text-align:center" onclick="importWorkout()">Choose backup file</button>
       </div>`;
   },
 
@@ -573,7 +1081,7 @@ const views={
     const sel=progressEx||(allEx[0]||"");
     if(!allEx.length)return `
       <div class="row" style="gap:10px;margin-bottom:1.25rem">
-        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2>Progress</h2>
+        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2 style="font-size:17px;font-weight:500">Progress</h2>
       </div>
       <p style="color:#888;font-size:13px">Log some sessions first.</p>`;
     const opts=allEx.map(e=>`<option ${e===sel?"selected":""}>${e}</option>`).join("");
@@ -600,9 +1108,9 @@ const views={
       </div>`:`<p style="color:#888;font-size:13px">Need at least 2 sessions with this exercise to show a chart.</p>`;
     return `
       <div class="row" style="gap:10px;margin-bottom:1.25rem">
-        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2>Progress</h2>
+        <button class="btn-icon" onclick="go('home')">&#8592;</button><h2 style="font-size:17px;font-weight:500">Progress</h2>
       </div>
-      <select style="margin-bottom:1.25rem" onchange="progressEx=this.value;render()">${opts}</select>
+      <select style="margin-bottom:1.25rem" onchange="progressEx=this.value;workoutRender()">${opts}</select>
       ${points.length?`<div class="grid2" style="margin-bottom:1.25rem">
         <div class="metric"><p class="metric-label">All-time PR</p><p class="metric-val">${maxW} <span class="metric-unit">kg</span></p></div>
         <div class="metric"><p class="metric-label">Sessions</p><p class="metric-val">${points.length}</p></div>
@@ -611,8 +1119,16 @@ const views={
   }
 };
 
-// ── Actions ────────────────────────────────────────────────────────────────
-function go(v){view=v;if(v!=="session")showExPicker=false;render();window.scrollTo(0,0);}
+// ─── Workout actions ───────────────────────────────────────────
+function go(v){
+  view=v;
+  if(v!=="session")showExPicker=false;
+  workoutRender();
+  // Show/hide timer bar
+  const timerBar=document.getElementById('timer-bar');
+  timerBar.classList.toggle('visible',v==='session'&&currentPage==='workout');
+  window.scrollTo(0,0);
+}
 function startSession(day){
   currentSession={id:genId(),day,date:new Date().toISOString(),
     exercises:(PROGRAMME[day]||[]).map(ex=>({id:genId(),name:ex.name,target:ex.target,suggestedWeight:ex.weight,programNote:ex.note,sets:[{weight:"",reps:""}],note:""}))};
@@ -621,19 +1137,39 @@ function startSession(day){
 function addExerciseToSession(name){
   const ex=getAllExercises().find(e=>e.name===name);
   currentSession.exercises.push({id:genId(),name,target:ex?ex.target:"",suggestedWeight:ex?ex.weight:"",programNote:ex?ex.note:"",sets:[{weight:"",reps:""}],note:""});
-  saveCurrent();render();
+  saveCurrent();workoutRender();
 }
 function updateSet(ei,si,field,val){currentSession.exercises[ei].sets[si][field]=val;saveCurrent();}
-function addSet(ei){currentSession.exercises[ei].sets.push({weight:"",reps:""});saveCurrent();render();}
-function removeSet(ei,si){currentSession.exercises[ei].sets.splice(si,1);saveCurrent();render();}
-function removeExercise(ei){currentSession.exercises.splice(ei,1);saveCurrent();render();}
+function addSet(ei){currentSession.exercises[ei].sets.push({weight:"",reps:""});saveCurrent();workoutRender();}
+function removeSet(ei,si){currentSession.exercises[ei].sets.splice(si,1);saveCurrent();workoutRender();}
+function removeExercise(ei){currentSession.exercises.splice(ei,1);saveCurrent();workoutRender();}
 function updateNote(ei,val){currentSession.exercises[ei].note=val;saveCurrent();}
-function finishSession(){sessions.unshift(currentSession);save();clearCurrent();currentSession=null;go("home");}
-function delSession(id){sessions=sessions.filter(s=>s.id!==id);save();render();}
-function setHistFilter(f){historyFilter=f;render();}
+function finishSession(){
+  sessions.unshift(currentSession);save();clearCurrent();currentSession=null;
+  go("home");
+  const timerBar=document.getElementById('timer-bar');
+  timerBar.classList.remove('visible');
+}
+function delSession(id){sessions=sessions.filter(s=>s.id!==id);save();renderHistoryPage();}
 
-render();
+// ═══════════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+workoutRender();
+updateTimerUI();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
